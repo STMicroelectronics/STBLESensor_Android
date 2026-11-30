@@ -1,14 +1,16 @@
 package com.st.cloud_azure_iot_central.model
 
+import androidx.annotation.Keep
 import com.st.cloud_azure_iot_central.model.serializer.CloudContentSchemaModelSerializer
 import com.st.cloud_azure_iot_central.model.serializer.FieldModelSerializer
 import com.st.cloud_azure_iot_central.model.serializer.StringToArrayTypeSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-
+@Keep
 @Serializable(with = CloudContentSchemaModelSerializer::class)
 sealed class CloudContentSchemaModel {
+    @Keep
     @Serializable
     @SerialName("schema_obj")
     data class CloudContentSchemaModelObj (
@@ -33,6 +35,7 @@ sealed class CloudContentSchemaModel {
         val schema:SchemaModel?=null
     ): CloudContentSchemaModel()
 
+    @Keep
     @Serializable
     @SerialName("schema_string")
     data class CloudContentSchemaModelString (
@@ -58,6 +61,7 @@ sealed class CloudContentSchemaModel {
     ): CloudContentSchemaModel()
 }
 
+@Keep
 @Serializable
 data class SchemaModel(
     @SerialName("@type")
@@ -70,8 +74,10 @@ data class SchemaModel(
     val fields: List<FieldModel?>?=null
 )
 
+@Keep
 @Serializable(with = FieldModelSerializer::class)
 sealed class FieldModel {
+    @Keep
     @Serializable
     @SerialName("field_model_obj")
     data class FieldModelObj (

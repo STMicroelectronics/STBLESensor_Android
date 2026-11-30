@@ -8,7 +8,6 @@
 package com.st.bluems
 
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
@@ -16,14 +15,11 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.background
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import androidx.glance.appwidget.GlanceAppWidgetManager
-import androidx.glance.appwidget.setWidgetPreviews
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
@@ -34,7 +30,6 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.st.bluems.ui.home.HomeScreen
 import com.st.bluems.ui.home.HomeViewModel
-import com.st.core.api.ApplicationAnalyticsService.ApplicationNameEtna
 import com.st.terms.StTermsConfig
 import com.st.terms.composable.LicenseAgreementScreen
 import com.st.ui.theme.BlueMSTheme
@@ -51,7 +46,6 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.serialization.Serializable
 import java.nio.charset.StandardCharsets
 import kotlin.getValue
-import com.st.bluems.widget.BlueMSWidgetReceiver
 
 
 @Serializable
@@ -76,7 +70,6 @@ class MainActivity : AppCompatActivity() {
         const val EXTRA_NODE_ID = "com.st.bluems.EXTRA_NODE_ID"
     }
 
-    @RequiresApi(Build.VERSION_CODES.VANILLA_ICE_CREAM)
     override fun onCreate(savedInstanceState: Bundle?) {
 
         installSplashScreen()
@@ -86,34 +79,49 @@ class MainActivity : AppCompatActivity() {
             navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
         )
 
-        window.isNavigationBarContrastEnforced = false
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            window.isNavigationBarContrastEnforced = false
+        }
 
         super.onCreate(savedInstanceState)
 
-        if (BuildConfig.DEBUG) {
-            viewModel.initApplicationAnalytics(
-                ApplicationNameEtna.STBLESensorDev,
-                application,
-                this
-            )
-        } else {
-            viewModel.initApplicationAnalytics(
-                ApplicationNameEtna.STBLESensorRel,
-                application,
-                this
-            )
-        }
+//        if (BuildConfig.DEBUG) {
+//            viewModel.initApplicationAnalytics(
+//                ApplicationNameEtna.STBLESensorDev,
+//                application,
+//                this
+//            )
+//        } else {
+//            viewModel.initApplicationAnalytics(
+//                ApplicationNameEtna.STBLESensorRel,
+//                application,
+//                this
+//            )
+//        }
 
-        val pInfo =
-            packageManager.getPackageInfo(
-                packageName,
-                PackageManager.PackageInfoFlags.of(0)
-            )
-
-        val versionName = pInfo.versionName?.replace('.', '_') ?: "NoName"
-        val packageName = pInfo.packageName.split('.').last()
-
-        val keySearched = "${packageName}_${versionName}"
+//        val keySearched: String
+//        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+//            val pInfo =
+//                packageManager.getPackageInfo(
+//                    packageName,
+//                    PackageManager.PackageInfoFlags.of(0)
+//                )
+//
+//           val versionNameForRemoteConfig = pInfo.versionName?.replace('.', '_') ?: "NoName"
+//            val packageNameForRemoteConfig = pInfo.packageName.split('.').last()
+//            keySearched = "${versionNameForRemoteConfig}_${packageNameForRemoteConfig}"
+//        } else {
+//            keySearched = "bluems_5_3_6"
+//        }
+//
+//        Log.i("Firebase Remote Config", "keySearched : $keySearched")
+//
+//        StRemoteConfigInitParameters.depreacationDismissionKey = keySearched
+//        StRemoteConfigInitParameters.defaultParams =
+//            hashMapOf(
+//                keySearched to "{\"deprecationDate\": \"2026-12-31\",\"dismissionDate\":\"2027-12-31\"}",
+//                "vosk_model" to "vosk-model-small-en-us-0.15"
+//            )
 
         //for using NFC deep Link node auto-connect
         handleIntent(intent)

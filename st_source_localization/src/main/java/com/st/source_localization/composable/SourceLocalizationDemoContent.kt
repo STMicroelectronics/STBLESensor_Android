@@ -35,6 +35,7 @@ import com.st.ui.theme.Grey6
 import com.st.ui.theme.LocalDimensions
 import com.st.ui.theme.Shapes
 import java.util.Locale
+import androidx.compose.ui.platform.LocalLocale
 
 @Composable
 fun SourceLocalizationDemoContent(
@@ -136,7 +137,7 @@ fun SourceLocalizationDemoContent(
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.primary,
                         text = String.format(
-                            Locale.getDefault(), "Angle: %d°", directionData!!.angle.value
+                            LocalLocale.current.platformLocale, "Angle: %d°", directionData!!.angle.value
                         ),
                     )
 

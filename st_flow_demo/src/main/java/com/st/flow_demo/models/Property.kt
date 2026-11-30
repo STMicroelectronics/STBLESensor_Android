@@ -1,9 +1,11 @@
 package com.st.flow_demo.models
 
+import androidx.annotation.Keep
 import com.st.flow_demo.serializer.PropertySerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
+@Keep
 @Serializable (with =  PropertySerializer::class)
 data class Property(
     @SerialName(value = "label")

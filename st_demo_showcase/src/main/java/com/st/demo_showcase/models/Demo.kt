@@ -679,6 +679,7 @@ enum class Demo(
                 externalAppType = ExternalAppType.ROBOTICS
             )
             HeadBoneConduction -> HeadBoneConductionNavKey(nodeId)
+
         }
 
         backState.add(direction)

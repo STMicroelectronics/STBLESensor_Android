@@ -23,7 +23,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.datasource.LoremIpsum
 import com.st.blue_sdk.board_catalog.models.FirmwareMaturity
-import com.st.ui.theme.AVAILABLE_DEMOS_MAX_LINES
 import com.st.ui.theme.DESCRIPTION_MAX_LINES
 import com.st.ui.theme.ErrorText
 import com.st.ui.theme.LocalDimensions
@@ -39,6 +38,7 @@ fun FirmwareListItem(
     name: String,
     boardName: String,
     listOfDemos: String,
+    listOfSensorAdapter: String ="",
     description: String,
     version: String,
     fwMaturity: FirmwareMaturity = FirmwareMaturity.RELEASE
@@ -121,7 +121,26 @@ fun FirmwareListItem(
                         start = LocalDimensions.current.paddingSmall
                     ),
                     text = listOfDemos,
-                    maxLines = AVAILABLE_DEMOS_MAX_LINES,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+            if(listOfSensorAdapter.isNotBlank()) {
+                Text(
+                    modifier = Modifier.padding(bottom = LocalDimensions.current.paddingSmall),
+                    text = "External sensors (DIL24):",
+                    maxLines = 1,
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+
+                Text(
+                    modifier = Modifier.padding(
+                        bottom = LocalDimensions.current.paddingSmall,
+                        start = LocalDimensions.current.paddingSmall
+                    ),
+                    text = listOfSensorAdapter,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary
                 )

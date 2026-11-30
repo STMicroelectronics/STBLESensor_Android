@@ -55,9 +55,9 @@ fun HeadBoneConductionDemoScreen(
 
     ComposableLifecycle { _, event ->
         when (event) {
-            Lifecycle.Event.ON_CREATE -> {
-                viewModel.getVoskModelVersion()
-            }
+//            Lifecycle.Event.ON_CREATE -> {
+//                viewModel.getVoskModelVersion()
+//            }
             Lifecycle.Event.ON_START -> {
                 viewModel.checkVersionBetaRelease()
                 viewModel.startDemo(nodeId = nodeId)

@@ -35,7 +35,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -47,6 +46,7 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -81,7 +81,6 @@ import com.st.ui.theme.Grey0
 import com.st.ui.theme.Grey2
 import com.st.ui.theme.LocalDimensions
 import com.st.ui.theme.PrimaryBlue
-import com.st.ui.theme.SecondaryBlue
 import com.st.ui.theme.SecondaryBlue2
 import com.st.ui.theme.Shapes
 import kotlinx.coroutines.Dispatchers
@@ -177,7 +176,6 @@ private suspend fun downloadAndUnzipModel(
 }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HeadBoneConductionDemoContent(
     modifier: Modifier,
@@ -277,7 +275,7 @@ fun HeadBoneConductionDemoContent(
     var isMute by remember { mutableStateOf(false) }
     var isRecording by remember { mutableStateOf(false) }
     var maxVolume by remember { mutableFloatStateOf(100f) }
-    var currentVolume by remember { mutableFloatStateOf(50f) }
+    val currentVolumeSliderState = rememberSliderState(value = 50f, trackRange = 0f..maxVolume)
 
     var audioPacket by remember { mutableStateOf(shortArrayOf()) }
 
@@ -349,7 +347,7 @@ fun HeadBoneConductionDemoContent(
                 audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
                 audioManager?.getStreamMaxVolume(AudioManager.STREAM_MUSIC)?.let {
                     maxVolume = it.toFloat()
-                    currentVolume = maxVolume / 2
+                    currentVolumeSliderState.value =  maxVolume / 2
                 }
 
                 // Initialize Vosk with the correct sampling rate from BlueVoice
@@ -411,7 +409,8 @@ fun HeadBoneConductionDemoContent(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     ExtendedFloatingActionButton(
-                        containerColor = if (selectedTab == HeadBoneTab.AUDIO_RECORDING && audioEnabled) ErrorText else SecondaryBlue,
+                        containerColor = if (selectedTab == HeadBoneTab.AUDIO_RECORDING && audioEnabled) ErrorText else PrimaryBlue,
+                        contentColor = Grey0,
                         onClick = {
                             when (selectedTab) {
                                 HeadBoneTab.FUSION -> viewModel.startStopFusion(nodeId)
@@ -426,7 +425,7 @@ fun HeadBoneConductionDemoContent(
                         expanded = !isActive,
                         icon = {
                             Icon(
-                                tint = if (isActive && selectedTab == HeadBoneTab.AUDIO_RECORDING) Grey0 else PrimaryBlue,
+                                //tint = if (isActive && selectedTab == HeadBoneTab.AUDIO_RECORDING) Grey0 else PrimaryBlue,
                                 imageVector = if (isActive) Icons.Default.Stop else Icons.Default.PlayArrow,
                                 contentDescription = null
                             )
@@ -629,17 +628,18 @@ fun HeadBoneConductionDemoContent(
                                         .clickable {
                                             isMute = !isMute
                                             if (isMute) muteAudio() else unMuteAudio(
-                                                currentVolume.toInt()
+                                                currentVolumeSliderState.value.toInt()
                                             )
                                         },
                                     painter = painterResource(if (isMute) R.drawable.ic_volume_off_black_32dp else R.drawable.ic_volume_up_black_32dp),
                                     tint = PrimaryBlue, contentDescription = null
                                 )
                                 Slider(
-                                    value = currentVolume, enabled = !isMute,
-                                    onValueChange = { currentVolume = it },
-                                    valueRange = 0f..maxVolume,
-                                    onValueChangeFinished = { unMuteAudio(currentVolume.toInt()) },
+                                   state = currentVolumeSliderState,
+                                    enabled = !isMute,
+                                    onValueChange = { currentVolumeSliderState.value = it },
+                                    onValueChangeFinished = {
+                                        unMuteAudio(currentVolumeSliderState.value.toInt()) },
                                     modifier = Modifier.weight(1f)
                                 )
                                 

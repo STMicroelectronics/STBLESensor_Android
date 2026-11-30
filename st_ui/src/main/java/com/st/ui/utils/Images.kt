@@ -53,6 +53,7 @@ private val BLUE_ST_SDK_V2_BOARD_TYPE_IMAGES = mapOf(
     "WB0X_NUCLEO_BOARD" to R.drawable.board_generic,
     "WB05_NUCLEO_BOARD" to R.drawable.board_generic,
     "ST67W6X" to R.drawable.board_generic,
+    "BCNWBCB" to R.drawable.real_board_eval_bcnwbcb,
     "B_WBA5M_WPAN" to R.drawable.board_generic,
     "STM32WBA65I_DK1" to R.drawable.board_generic
 )
@@ -100,6 +101,8 @@ private val BLUE_ST_SDK_V2_BOARD_IMAGES = mapOf(
     "WB0X_NUCLEO_BOARD" to R.drawable.real_board_nucleo_wb0x,
     "WB05_NUCLEO_BOARD" to R.drawable.real_board_wb05kn1,
     "ST67W6X" to R.drawable.real_board_nucleo_67w61m1,
+    "BCNWBCB" to R.drawable.real_board_eval_bcnwbcb,
+
     "B_WBA5M_WPAN" to R.drawable.real_board_wba5m_wpan,
     "STM32WBA65I_DK1" to R.drawable.real_board_wba651_dk1
 )

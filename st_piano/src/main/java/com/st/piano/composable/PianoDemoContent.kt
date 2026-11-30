@@ -8,7 +8,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -25,7 +24,6 @@ import com.st.ui.theme.PrimaryYellow
 
 private const val numberWhiteKeys = 14
 
-@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun PianoDemoContent(
     modifier: Modifier = Modifier,

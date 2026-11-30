@@ -28,7 +28,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -49,8 +48,9 @@ import com.st.catalog.CatalogViewModel
 import com.st.catalog.R
 import com.st.catalog.availableDemos
 import com.st.ui.composables.StTopBar
+import com.st.ui.theme.Grey0
 import com.st.ui.theme.LocalDimensions
-import com.st.ui.theme.SecondaryBlue
+import com.st.ui.theme.PrimaryBlue
 
 @Composable
 fun CatalogList(
@@ -144,10 +144,10 @@ fun CatalogList(
                 modifier = Modifier.padding(
                     bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
                 ),
-                containerColor = SecondaryBlue,
+                containerColor = PrimaryBlue,
+                contentColor = Grey0,
                 onClick = { openFilter = true }) {
                 Icon(
-                    tint = MaterialTheme.colorScheme.primary,
                     imageVector = Icons.Default.FilterList,
                     contentDescription = null
                 )

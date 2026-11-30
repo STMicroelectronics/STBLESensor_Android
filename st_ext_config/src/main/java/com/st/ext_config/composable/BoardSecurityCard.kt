@@ -108,7 +108,7 @@ fun BoardSecurityCard(
         AlertDialog(
             onDismissRequest = { openChangePINDialog = false },
             title = {
-                Text(text = stringResource(id = R.string.st_extConfig_boardSettings_setWiFiCredentials))
+                Text(text = "Set New PIN")
             },
             text = {
                 OutlinedTextField(

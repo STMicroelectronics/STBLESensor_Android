@@ -1,5 +1,6 @@
 package com.st.user_profiling.composable
 
+import androidx.annotation.Keep
 import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier

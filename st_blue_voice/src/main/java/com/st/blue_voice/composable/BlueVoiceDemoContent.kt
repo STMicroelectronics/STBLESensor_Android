@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -28,6 +27,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -67,7 +67,6 @@ private var mAudioTrack: AudioTrack? = null
 private var audioManager: AudioManager? = null
 
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BlueVoiceDemoContent(
     modifier: Modifier = Modifier,
@@ -97,10 +96,8 @@ fun BlueVoiceDemoContent(
         //Start with Max Volume = 100
         mutableFloatStateOf(100f)
     }
-    var currentVolume by remember {
-        //Start with the half of the max value
-        mutableFloatStateOf(50f)
-    }
+
+    val sliderState = rememberSliderState(value = 50f, steps = 0, trackRange = 0f..maxVolume)
 
     //We plot only the first sample of each chunk
     var sample by remember {
@@ -134,7 +131,7 @@ fun BlueVoiceDemoContent(
             audioManager?.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
                 ?.let {
                     maxVolume = it.toFloat()
-                    currentVolume = maxVolume / 2
+                    sliderState.value = maxVolume / 2
                 }
 
             initAudioTrack(decodeParams)
@@ -284,7 +281,7 @@ fun BlueVoiceDemoContent(
                                 if (isMute) {
                                     muteAudio()
                                 } else {
-                                    unMuteAudio(currentVolume.toInt())
+                                    unMuteAudio(sliderState.value.toInt())
                                 }
                             },
                         painter = painterResource(
@@ -302,26 +299,24 @@ fun BlueVoiceDemoContent(
                         modifier = Modifier
                             .fillMaxWidth()
                             .weight(2f),
-                        value = currentVolume,
+                        state = sliderState,
                         enabled = !isMute,
-                        onValueChange = { currentVolume = it },
+                        onValueChange = { sliderState.value = it },
                         colors = SliderDefaults.colors(
                             thumbColor = SecondaryBlue,
                             activeTrackColor = SecondaryBlue,
                             inactiveTrackColor = Grey6
                         ),
-                        valueRange =
-                            0f..maxVolume,
-                        thumb = {
+                        thumb = { state ->
                             SliderLabel(
                                 isEnable = !isMute,
-                                label = currentVolume.toInt().toString(),
+                                label = state.value.toInt().toString(),
                                 minWidth = 50.dp
                             )
                         },
-                        onValueChangeFinished = {
+                        onValueChangeFinished = {  ->
                             // launch some business logic update with the state you hold
-                            unMuteAudio(currentVolume.toInt())
+                            unMuteAudio(sliderState.value.toInt())
                         }
                     )
                 }

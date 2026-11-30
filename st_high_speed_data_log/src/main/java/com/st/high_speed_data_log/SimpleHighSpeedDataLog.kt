@@ -52,13 +52,12 @@ import com.st.ui.composables.BlueMsButton
 import com.st.ui.composables.CommandRequest
 import com.st.ui.composables.ComposableLifecycle
 import com.st.ui.theme.ErrorText
+import com.st.ui.theme.Grey0
 import com.st.ui.theme.LocalDimensions
 import com.st.ui.theme.PrimaryBlue
-import com.st.ui.theme.SecondaryBlue
 import com.st.ui.theme.Shapes
 import kotlinx.serialization.json.JsonObject
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SimpleHighSpeedDataLog(
     modifier: Modifier,
@@ -230,7 +229,8 @@ fun SimpleHighSpeedDataLog(
                 modifier = Modifier.padding(
                     bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
                 ),
-                containerColor = SecondaryBlue,
+                containerColor = PrimaryBlue,
+                contentColor = Grey0,
                 expanded = !lazyState.isScrollInProgress,
                 onClick = {
                     if (isSDCardInserted) {
@@ -249,7 +249,6 @@ fun SimpleHighSpeedDataLog(
                 },
                 icon = {
                     Icon(
-                        tint = PrimaryBlue,
                         imageVector = if (isLogging) Icons.Default.Stop else Icons.Default.PlayArrow,
                         contentDescription = null
                     )

@@ -37,7 +37,6 @@ import kotlinx.coroutines.runBlocking
 import javax.inject.Inject
 import androidx.core.net.toUri
 import com.st.bluems.widget.BlueMSWidgetReceiver
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.Json
 import kotlin.time.Duration.Companion.milliseconds
@@ -120,6 +119,10 @@ class HomeViewModel @Inject constructor(
                 _scanBleDevices.tryEmit(value = nodes)
             }
         }
+    }
+
+    fun stopScan() {
+        blueManager.stopScan()
     }
 
     fun linkToGoogleStoreApp(context: Context, appLink: String) {

@@ -57,6 +57,7 @@ import com.st.ui.composables.BlueMSPullToRefreshBox
 import com.st.ui.composables.LocalLastStatusUpdatedAt
 import com.st.ui.theme.Grey0
 import com.st.ui.theme.LocalDimensions
+import com.st.ui.theme.PrimaryBlue
 import com.st.ui.theme.Shapes
 import com.st.ui.theme.toInt
 
@@ -337,13 +338,13 @@ fun MyExtendedFloatingActionButton(
         ExtendedFloatingActionButton(
             modifier = modifier,
             onClick = operation,
-            containerColor = MaterialTheme.colorScheme.primary,
+            containerColor = PrimaryBlue,
+            contentColor = Grey0,
             icon = {
                 Icon(
                     painter = painterResource(id = idIcon),
                     modifier = Modifier.size(size = 32.dp),
                     contentDescription = null,
-                    tint = Grey0
                 )
             },
             text = { Text(text = stringResource(id = idString), color = Grey0) }

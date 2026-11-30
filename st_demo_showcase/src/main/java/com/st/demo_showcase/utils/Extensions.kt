@@ -79,6 +79,7 @@ fun Demo.isPnPLMandatory(): Boolean = when (this) {
 
 fun Demo.isBetaRequired(): Boolean = when (this) {
     //Demo.MedicalSignal -> true
+    Demo.HeadBoneConduction -> true
     else -> false
 }
 

@@ -1,8 +1,8 @@
 package com.st.level.model
 
 enum class LevelDemo {
-    PITCH_ROLL,
     PITCH,
+    PITCH_ROLL,
     ROLL;
 
     override fun toString(): String {

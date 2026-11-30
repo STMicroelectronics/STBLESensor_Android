@@ -31,6 +31,7 @@ import com.st.pedometer.PedometerViewModel
 import com.st.pedometer.R
 import com.st.ui.theme.LocalDimensions
 import java.util.Locale
+import androidx.compose.ui.platform.LocalLocale
 
 
 @Composable
@@ -92,7 +93,7 @@ fun PedometerDemoContent(
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.primary,
             text = String.format(
-                Locale.getDefault(),
+                LocalLocale.current.platformLocale,
                 "%d steps",
                 stepData.first.steps.value
             )

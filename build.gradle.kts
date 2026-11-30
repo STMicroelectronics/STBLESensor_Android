@@ -5,7 +5,11 @@
  * the root directory of this software component.
  * If no LICENSE file comes with this software, it is provided AS-IS.
  */
+import com.android.build.api.dsl.LibraryExtension
 import com.github.benmanes.gradle.versions.updates.DependencyUpdatesTask
+import org.gradle.api.publish.PublishingExtension
+import org.gradle.api.publish.maven.MavenPublication
+import org.gradle.jvm.tasks.Jar
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 buildscript {
@@ -13,6 +17,7 @@ buildscript {
         // Define versions in a single place
         set("stMinSdk", 26)
         set("stCompileSdk", 37)
+        set("stCompileSdkMinor", 2)
         set("stTargetSdk", 37)
     }
 
@@ -29,7 +34,6 @@ plugins {
     alias(libs.plugins.composeCompiler) apply false
     alias(libs.plugins.arturboschDetekt) apply false
     alias(libs.plugins.googleHilt) apply false
-    alias(libs.plugins.kotlinAndroid) apply false
     alias(libs.plugins.kotlinSerialization) apply false
     alias(libs.plugins.devtoolsKsp) apply false
 }
@@ -69,6 +73,7 @@ tasks.register<CustomSTmTask>("assembleLibraries") {
     val stCoreTask = tasks.getByPath(":st_core:assemble")
     val stExtConfigTask = tasks.getByPath(":st_ext_config:assemble")
     val stHighSpeedDataLogTask = tasks.getByPath(":st_high_speed_data_log:assemble")
+    val stInternalTask = tasks.getByPath(":st_internal:assemble")
     val stLoginTask = tasks.getByPath(":st_login:assemble")
     val stPnplTask = tasks.getByPath(":st_pnpl:assemble")
     val stPreferencesTask = tasks.getByPath(":st_preferences:assemble")
@@ -87,7 +92,8 @@ tasks.register<CustomSTmTask>("assembleLibraries") {
     stRegistersDemoTask.mustRunAfter(stPreferencesTask)
     stPreferencesTask.mustRunAfter(stPnplTask)
     stPnplTask.mustRunAfter(stLoginTask)
-    stLoginTask.mustRunAfter(stHighSpeedDataLogTask)
+    stLoginTask.mustRunAfter(stInternalTask)
+    stInternalTask.mustRunAfter(stHighSpeedDataLogTask)
     stHighSpeedDataLogTask.mustRunAfter(stExtConfigTask)
     stExtConfigTask.mustRunAfter(stCoreTask)
     stCoreTask.mustRunAfter(stCatalogTask)
@@ -96,6 +102,7 @@ tasks.register<CustomSTmTask>("assembleLibraries") {
         stCoreTask,
         stExtConfigTask,
         stHighSpeedDataLogTask,
+        stInternalTask,
         stLoginTask,
         stPnplTask,
         stPreferencesTask,
@@ -111,6 +118,58 @@ subprojects {
     tasks.withType<KotlinCompile>().configureEach {
         compilerOptions {
             jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
+            languageVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_4)
+        }
+    }
+
+    // Centralized Maven publishing configuration for library submodules
+    plugins.withId("com.android.library") {
+        plugins.apply("maven-publish")
+
+        extensions.configure<LibraryExtension> {
+            publishing {
+                singleVariant("release")
+            }
+        }
+
+        val libName = name.removePrefix("st_")
+        val libGroupId = "com.st.$libName"
+        val libArtifactId = "st-$libName"
+
+        val androidExt = extensions.getByType<LibraryExtension>()
+        val sourceJar = tasks.register<Jar>("sourceJar") {
+            description = "sourceJar"
+            archiveClassifier.set("sources")
+            from(androidExt.sourceSets.getByName("main").java.directories)
+        }
+
+        afterEvaluate {
+            extensions.configure<PublishingExtension> {
+                repositories {
+                    maven {
+                        name = "GithubPackages"
+                        url = uri("https://maven.pkg.github.com/PRG-SWP/Android_App_STBLESensors")
+                        credentials {
+                            username = System.getenv("GPR_USER") ?: project.findProperty("GPR_USER")?.toString()
+                            password = System.getenv("GPR_API_KEY") ?: project.findProperty("GPR_API_KEY")?.toString()
+                        }
+                    }
+                    maven {
+                        name = "Local"
+                        url = uri("${layout.buildDirectory.get()}/repo")
+                    }
+                }
+                publications {
+                    register<MavenPublication>("blueStSdk") {
+                        groupId = libGroupId
+                        artifactId = libArtifactId
+                        version = project.findProperty("stExportedLibVersion")?.toString()
+
+                        from(components["release"])
+                        artifact(sourceJar.get())
+                    }
+                }
+            }
         }
     }
 }
@@ -122,6 +181,7 @@ tasks.register<CustomSTmTask>("publishLibrariesOnLocalMaven") {
     val stCoreTask = tasks.getByPath(":st_core:publishToMavenLocal")
     val stExtConfigTask = tasks.getByPath(":st_ext_config:publishToMavenLocal")
     val stHighSpeedDataLogTask = tasks.getByPath(":st_high_speed_data_log:publishToMavenLocal")
+    val stInternalTask = tasks.getByPath(":st_internal:publishToMavenLocal")
     val stLoginTask = tasks.getByPath(":st_login:publishToMavenLocal")
     val stPnplTask = tasks.getByPath(":st_pnpl:publishToMavenLocal")
     val stPreferencesTask = tasks.getByPath(":st_preferences:publishToMavenLocal")
@@ -140,7 +200,8 @@ tasks.register<CustomSTmTask>("publishLibrariesOnLocalMaven") {
     stRegistersDemoTask.mustRunAfter(stPreferencesTask)
     stPreferencesTask.mustRunAfter(stPnplTask)
     stPnplTask.mustRunAfter(stLoginTask)
-    stLoginTask.mustRunAfter(stHighSpeedDataLogTask)
+    stLoginTask.mustRunAfter(stInternalTask)
+    stInternalTask.mustRunAfter(stHighSpeedDataLogTask)
     stHighSpeedDataLogTask.mustRunAfter(stExtConfigTask)
     stExtConfigTask.mustRunAfter(stCoreTask)
     stCoreTask.mustRunAfter(stCatalogTask)
@@ -149,6 +210,7 @@ tasks.register<CustomSTmTask>("publishLibrariesOnLocalMaven") {
         stCoreTask,
         stExtConfigTask,
         stHighSpeedDataLogTask,
+        stInternalTask,
         stLoginTask,
         stPnplTask,
         stPreferencesTask,

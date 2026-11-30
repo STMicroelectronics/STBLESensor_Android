@@ -11,4 +11,9 @@ import android.app.Application
 import dagger.hilt.android.HiltAndroidApp
 
 @HiltAndroidApp
-class BlueMsApp : Application()
+class BlueMsApp : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        //FirebaseApp.initializeApp(this)
+    }
+}

@@ -314,11 +314,11 @@ class LoginActivity : AppCompatActivity() {
                         println(url)
 
                         /**
-                         * Theese settings enable possibility to show License Agreement; Without dashboard home will displayed
+                         * These settings enable possibility to show License Agreement; Without dashboard home will displayed
                          */
                         webView.settings.javaScriptEnabled = true
                         webView.settings.domStorageEnabled = true
-                        webView.settings.allowUniversalAccessFromFileURLs = true
+                       // webView.settings.allowUniversalAccessFromFileURLs = true
 
                         webView.loadUrl(url.toUri().toString())
 

@@ -57,6 +57,7 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.DurationUnit
 import kotlin.time.ExperimentalTime
+import androidx.compose.ui.platform.LocalLocale
 
 private val SECONDS_TO_PLOT_DEFAULT = 10.seconds
 private const val NUMBER_LINES = 6
@@ -274,7 +275,7 @@ fun HeartRateFragmentDemoContent(
                                     modifier = Modifier.padding(start = LocalDimensions.current.paddingNormal),
                                     style = MaterialTheme.typography.bodySmall,
                                     text = String.format(
-                                        Locale.getDefault(),
+                                        LocalLocale.current.platformLocale,
                                         "%1.2f %s",
                                         data.rrInterval.value,
                                         data.rrInterval.unit
@@ -345,7 +346,7 @@ fun HeartRateFragmentDemoContent(
                                     ""
                                 } else {
                                     String.format(
-                                        Locale.getDefault(),
+                                        LocalLocale.current.platformLocale,
                                         "%d %s",
                                         value,
                                         data.heartRate.unit
@@ -492,7 +493,7 @@ fun HeartRateFragmentDemoContent(
                                         ""
                                     } else {
                                         String.format(
-                                            Locale.getDefault(),
+                                            LocalLocale.current.platformLocale,
                                             "%d %s",
                                             value,
                                             data.energyExpended.unit

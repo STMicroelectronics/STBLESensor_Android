@@ -17,6 +17,9 @@ import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
@@ -25,16 +28,19 @@ import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.SpanStyle
@@ -42,8 +48,6 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.lifecycle.Lifecycle
@@ -237,52 +241,44 @@ fun CloudMqttApplicationConfiguration(
                 )
 
                 //Password
-                Text(
-                    modifier = Modifier.padding(start = LocalDimensions.current.paddingSmall),
-                    style = MaterialTheme.typography.titleSmall,
-                    text = "Password"
-                )
-                OutlinedTextField(
+                val pswState = rememberTextFieldState(initialText = userPassWd)
+
+                LaunchedEffect(pswState) {
+                    snapshotFlow { pswState.text.toString() }
+                        .collect { updated ->
+                            if (updated != userPassWd) {
+                                userPassWd = updated
+                            }
+                        }
+                }
+
+                OutlinedSecureTextField(
+                    state = pswState,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(start = LocalDimensions.current.paddingNormal),
+                    textStyle = MaterialTheme.typography.bodyMedium,
+                    textObfuscationMode = if (showPassword) {
+                        TextObfuscationMode.Visible
+                    } else {
+                        TextObfuscationMode.RevealLastTyped
+                    },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password).copy(
                         imeAction = ImeAction.Done
                     ),
-                    textStyle = MaterialTheme.typography.bodyMedium,
-                    value = userPassWd,
-                    onValueChange = {
-                        userPassWd = it
-                    },
-                    placeholder = { Text("Optional", color = Grey6) },
-                    visualTransformation = if (showPassword) {
-                        VisualTransformation.None
-                    } else {
-                        PasswordVisualTransformation()
+                    onKeyboardAction = KeyboardActionHandler {
+                        keyboardController?.hide()
                     },
                     trailingIcon = {
-                        if (showPassword) {
-                            IconButton(onClick = { showPassword = false }) {
-                                Icon(
-                                    imageVector = Icons.Default.Visibility,
-                                    contentDescription = "hide_password"
-                                )
-                            }
-                        } else {
-                            IconButton(
-                                onClick = { showPassword = true }) {
-                                Icon(
-                                    imageVector = Icons.Default.VisibilityOff,
-                                    contentDescription = "hide_password"
-                                )
-                            }
+                        IconButton(onClick = { showPassword = !showPassword }) {
+                            Icon(
+                                tint = MaterialTheme.colorScheme.primary,
+                                imageVector = if (showPassword) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+                                contentDescription = null
+                            )
                         }
                     },
-                    keyboardActions = KeyboardActions(
-                        onDone = {
-                            keyboardController?.hide()
-                        }
-                    )
+                    placeholder = { Text("Optional", color = Grey6)}
                 )
 
                 //Client ID

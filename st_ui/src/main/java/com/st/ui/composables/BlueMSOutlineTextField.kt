@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Visibility
@@ -12,6 +14,7 @@ import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -21,9 +24,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -93,72 +98,101 @@ fun BlueMSOutlineTextField(
         }
     }
 
-    val visualTransformation = if (isPassword) {
-        if (showPassword) {
-            VisualTransformation.None
-        } else {
-            PasswordVisualTransformation()
-        }
-    } else {
-        VisualTransformation.None
-    }
+    if(isPassword) {
+        val pswState = rememberTextFieldState(initialText = newValue)
 
-    OutlinedTextField(
-        singleLine = true,
-        enabled = enabled,
-        modifier = modifier,
-        value = newValue,
-        textStyle = MaterialTheme.typography.bodyMedium,
-        onValueChange = {
-            newValue = it
-            onValueChange(it)
-        },
-        colors = OutlinedTextFieldDefaults.colors().copy(
-            focusedTextColor = focusedTextColor,
-            focusedContainerColor = focusedContainerColor,
-            unfocusedTextColor = unfocusedTextColor,
-            unfocusedContainerColor = unfocusedContainerColor
-        ),
-        placeholder = { Text(text = placeHolder, style = MaterialTheme.typography.bodySmall) },
-        keyboardOptions = keyboardOptions.copy(
-            imeAction = ImeAction.Done
-
-        ),
-        keyboardActions = KeyboardActions(
-            onDone = {
-                keyboardController?.hide()
-                onDone()
-            }
-        ),
-        supportingText = {
-            if (onCheckError(newValue)) {
-                Text(
-                    text = supportText,
-                    color = ErrorText,
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
-        },
-        visualTransformation = visualTransformation,
-        trailingIcon = {
-            if (isPassword) {
-                if (showPassword) {
-                    IconButton(onClick = { showPassword = false }) {
-                        Icon(
-                            imageVector = Icons.Default.Visibility,
-                            contentDescription = "hide_password"
-                        )
-                    }
-                } else {
-                    IconButton(
-                        onClick = { showPassword = true }) {
-                        Icon(
-                            imageVector = Icons.Default.VisibilityOff,
-                            contentDescription = "hide_password"
-                        )
+        LaunchedEffect(pswState) {
+            snapshotFlow { pswState.text.toString() }
+                .collect { updated ->
+                    if (updated != newValue) {
+                        newValue = updated
                     }
                 }
+        }
+
+        OutlinedSecureTextField(
+            modifier = modifier,
+            state = pswState,
+            textStyle = MaterialTheme.typography.bodyMedium,
+            colors = OutlinedTextFieldDefaults.colors().copy(
+                focusedTextColor = focusedTextColor,
+                focusedContainerColor = focusedContainerColor,
+                unfocusedTextColor = unfocusedTextColor,
+                unfocusedContainerColor = unfocusedContainerColor
+            ),
+            textObfuscationMode = if (showPassword) {
+                TextObfuscationMode.Visible
             } else {
+                TextObfuscationMode.RevealLastTyped
+            },
+            keyboardOptions = KeyboardOptions.Default.copy(
+                keyboardType = KeyboardType.Password,
+                autoCorrectEnabled = false,
+                imeAction = ImeAction.Done
+            ),
+            onKeyboardAction = {
+                keyboardController?.hide()
+                onDone()
+            },
+            trailingIcon = {
+                IconButton(onClick = { showPassword = !showPassword }) {
+                    Icon(
+                        tint = MaterialTheme.colorScheme.primary,
+                        imageVector = if (showPassword) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+                        contentDescription = null
+                    )
+                }
+            },
+            placeholder = {Text(text = placeHolder, style = MaterialTheme.typography.bodySmall) },
+            supportingText = {
+                if (onCheckError(newValue)) {
+                    Text(
+                        text = supportText,
+                        color = ErrorText,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
+        )
+    } else {
+
+        OutlinedTextField(
+            singleLine = true,
+            enabled = enabled,
+            modifier = modifier,
+            value = newValue,
+            textStyle = MaterialTheme.typography.bodyMedium,
+            onValueChange = {
+                newValue = it
+                onValueChange(it)
+            },
+            colors = OutlinedTextFieldDefaults.colors().copy(
+                focusedTextColor = focusedTextColor,
+                focusedContainerColor = focusedContainerColor,
+                unfocusedTextColor = unfocusedTextColor,
+                unfocusedContainerColor = unfocusedContainerColor
+            ),
+            placeholder = { Text(text = placeHolder, style = MaterialTheme.typography.bodySmall) },
+            keyboardOptions = keyboardOptions.copy(
+                imeAction = ImeAction.Done
+
+            ),
+            keyboardActions = KeyboardActions(
+                onDone = {
+                    keyboardController?.hide()
+                    onDone()
+                }
+            ),
+            supportingText = {
+                if (onCheckError(newValue)) {
+                    Text(
+                        text = supportText,
+                        color = ErrorText,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            },
+            trailingIcon = {
                 if (onCheckError(newValue)) {
                     Icon(
                         imageVector = Icons.Default.Error,
@@ -167,8 +201,8 @@ fun BlueMSOutlineTextField(
                     )
                 }
             }
-        }
-    )
+        )
+    }
 }
 
 /** ----------------------- PREVIEW --------------------------------------- **/

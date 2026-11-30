@@ -295,6 +295,8 @@ data class WbsOtaFUOTA(val nodeId: String) : NavKey
 @Serializable
 data class HeadBoneConductionNavKey(val nodeId: String) : NavKey
 
+@Serializable
+data class SmartInhalerNavKey(val nodeId: String) : NavKey
 
 @Composable
 fun EntryProviderScope<NavKey>.FUOTA(

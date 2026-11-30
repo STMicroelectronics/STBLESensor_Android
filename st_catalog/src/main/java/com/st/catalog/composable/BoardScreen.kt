@@ -69,6 +69,7 @@ fun BoardScreen(
         when (event) {
             Lifecycle.Event.ON_START -> {
                 viewModel.setSelectedDemo(null)
+                viewModel.getSensorForCatalogAdapter()
             }
 
             else -> {}

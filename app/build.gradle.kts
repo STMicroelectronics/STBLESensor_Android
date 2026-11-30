@@ -6,33 +6,36 @@
  * If no LICENSE file comes with this software, it is provided AS-IS.
  */
 
-val stCompileSdk: Int by rootProject.extra
-val stMinSdk: Int by rootProject.extra
-val stTargetSdk: Int by rootProject.extra
+val stCompileSdk = rootProject.extra["stCompileSdk"] as Int
+val stCompileSdkMinor = rootProject.extra["stCompileSdkMinor"] as Int
+val stMinSdk = rootProject.extra["stMinSdk"] as Int
+val stTargetSdk = rootProject.extra["stTargetSdk"] as Int
 
 plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.arturboschDetekt)
     alias(libs.plugins.googleHilt)
-    alias(libs.plugins.kotlinAndroid)
     alias(libs.plugins.kotlinSerialization)
     alias(libs.plugins.devtoolsKsp)
     alias(libs.plugins.jaredsburrowsLicense)
 }
 
-apply(from = "st_dependencies.gradle")
-
 android {
     namespace = "com.st.bluems"
-    compileSdk = stCompileSdk
+    //compileSdk = stCompileSdk
+    compileSdk {
+        version = release(stCompileSdk) {
+           minorApiLevel = stCompileSdkMinor
+        }
+    }
 
     defaultConfig {
         applicationId = "com.st.bluems"
         minSdk = stMinSdk
         targetSdk = stTargetSdk
-        versionCode = 370
-        versionName = "5.3.4"
+        versionCode = 377
+        versionName = "5.3.6"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
@@ -51,10 +54,20 @@ android {
     }
 
 
-    buildTypes {
-        release {
-            isMinifyEnabled = false
 
+    buildTypes {
+//        debug {
+//            isMinifyEnabled = true
+//            isShrinkResources = true
+//
+//            proguardFiles(
+//                getDefaultProguardFile("proguard-android-optimize.txt"),
+//                "proguard-rules.pro"
+//            )
+//        }
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
 
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -137,9 +150,18 @@ dependencies {
     // - Login
     implementation(project(":st_login"))
 
+    // - Remote Config (if present)
+    if (findProject(":st_remote_config") != null) {
+        implementation(project(":st_remote_config"))
+    }
+
+    // Private / Internal module (if present)
+    if (findProject(":st_internal") != null) {
+        implementation(project(":st_internal"))
+    }
+
     // Blue ST SDK
     implementation(libs.st.sdk)
-
 
     // Room
     implementation(libs.bundles.room)
@@ -149,13 +171,13 @@ dependencies {
     // Hilt
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
-    ksp(libs.kotlin.metadata)
 
     //Glance widget
     implementation(libs.bundles.glance)
 
     // Dependency required for API desugaring.
     coreLibraryDesugaring(libs.desugar.jdk.libs.nio)
+
 
     debugImplementation(libs.androidx.compose.uitestmanifest)
 }

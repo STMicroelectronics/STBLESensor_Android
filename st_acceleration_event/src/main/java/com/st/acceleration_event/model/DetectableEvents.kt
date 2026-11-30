@@ -7,9 +7,21 @@ import com.st.blue_sdk.features.acceleration_event.DetectableEventType
 import com.st.blue_sdk.models.Boards
 
 /**
- * list of possible events supported by the nucleo board
+ * list of possible events supported by each board type
  */
 private val nucleoSupportedEvents = arrayOf(
+    DetectableEventType.None,
+    DetectableEventType.Multiple,
+    DetectableEventType.Orientation,
+    DetectableEventType.DoubleTap,
+    DetectableEventType.FreeFall,
+    DetectableEventType.Pedometer,
+    DetectableEventType.SingleTap,
+    DetectableEventType.Tilt,
+    DetectableEventType.WakeUp
+)
+
+private val  bCNWBCBSupportedEvents = arrayOf(
     DetectableEventType.None,
     DetectableEventType.Multiple,
     DetectableEventType.Orientation,
@@ -67,7 +79,7 @@ private val proteusSupportedEvents = arrayOf(
 
 /**
  * get the list of supported event by the node
- * @param type type of node that we are using
+ * @param nodeType type of node that we are using
  * @return supported events
  */
 fun getDetectableEvent(nodeType: Boards.Model): Array<DetectableEventType> {
@@ -93,6 +105,7 @@ fun getDetectableEvent(nodeType: Boards.Model): Array<DetectableEventType> {
         Boards.Model.NUCLEO_F446RE -> nucleoSupportedEvents
         Boards.Model.NUCLEO_U575ZIQ -> nucleoSupportedEvents
         Boards.Model.NUCLEO_U5A5ZJQ -> nucleoSupportedEvents
+        Boards.Model.BCNWBCB -> bCNWBCBSupportedEvents
         else -> arrayOf(DetectableEventType.None)
     }
 }
@@ -121,6 +134,7 @@ fun getDefaultEvent(nodeType: Boards.Model): DetectableEventType {
         Boards.Model.NUCLEO_F446RE -> DetectableEventType.Orientation
         Boards.Model.NUCLEO_U575ZIQ -> DetectableEventType.Orientation
         Boards.Model.NUCLEO_U5A5ZJQ -> DetectableEventType.Orientation
+        Boards.Model.BCNWBCB -> DetectableEventType.Orientation
         else -> DetectableEventType.None
     }
 }

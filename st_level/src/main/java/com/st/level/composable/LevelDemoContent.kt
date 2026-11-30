@@ -4,7 +4,12 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexDirection
+import androidx.compose.foundation.layout.FlexJustifyContent
+import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,9 +17,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -40,9 +50,14 @@ import com.st.ui.theme.PrimaryBlue
 import com.st.ui.theme.PrimaryYellow
 import com.st.ui.theme.SuccessHover
 import com.st.ui.theme.SuccessText
-import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.sin
+import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.st.ui.theme.NotActiveColor
 
 private fun computeXFactor(currentLevelMode: LevelDemo, pitch: Float): Float {
     return when (currentLevelMode) {
@@ -133,12 +148,81 @@ fun LevelDemoContent(
 //                currentLevelMode = LevelDemo.fromString(eventSelected)
 //            })
 
-        LevelModeRadioButton(
-            initialValue = currentLevelMode.toString(),
-            values = LevelDemo.entries.map { it.toString() },
-            onValueSelected = { eventSelected ->
-                currentLevelMode = LevelDemo.fromString(eventSelected)
-            })
+//        LevelModeRadioButton(
+//            initialValue = currentLevelMode.toString(),
+//            values = LevelDemo.entries.map { it.toString() },
+//            onValueSelected = { eventSelected ->
+//                currentLevelMode = LevelDemo.fromString(eventSelected)
+//            })
+
+//        ButtonGroup(
+//            overflowIndicator = {
+//                FilledTonalIconButton(onClick = {
+//                    it.show()
+//                }) {
+//                    Icon(
+//                        imageVector = Icons.Default.MoreVert,
+//                        contentDescription = null
+//                    )
+//                }
+//            }
+//        ) {
+//            LevelDemo.entries.forEach { levelMode ->
+//                val checked = levelMode == currentLevelMode
+//                this.toggleableItem(
+//                    checked = checked,
+//                    label = levelMode.toString(),
+//                    onCheckedChange = {
+//                        currentLevelMode = levelMode
+//                    },
+//                    icon = {
+//                        if (checked) {
+//                            Icon(
+//                                imageVector = Icons.Default.Check,
+//                                contentDescription = null
+//                            )
+//                        }
+//                    }
+//                )
+//            }
+//        }
+
+        FlexBox(
+            modifier = Modifier.padding(horizontal = 8.dp).fillMaxWidth(),
+            config = {
+                direction(FlexDirection.Row)
+                wrap(FlexWrap.Wrap)
+                justifyContent(FlexJustifyContent.Center)
+                columnGap(ButtonGroupDefaults.ConnectedSpaceBetween)
+                rowGap(2.dp)
+            },
+        ) {
+            LevelDemo.entries.forEachIndexed { index, levelMode ->
+                ToggleButton(
+                    checked = levelMode == currentLevelMode,
+                    onCheckedChange = {
+                        currentLevelMode = levelMode
+                    },
+                    colors = ToggleButtonDefaults.colors().copy(containerColor = NotActiveColor ),
+                    shapes =
+                        when (index) {
+                            0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                            LevelDemo.entries.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                            else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                        },
+                    modifier = Modifier.semantics { role = Role.RadioButton },
+                ) {
+                    if(levelMode == currentLevelMode) {
+                        Icon(
+                            imageVector = Icons.Default.Check,
+                            contentDescription = null,
+                        )
+                        Spacer(Modifier.size(ToggleButtonDefaults.IconSpacing))
+                    }
+                    Text(levelMode.toString())
+                }
+            }
+        }
 
         Canvas(
             modifier = Modifier
@@ -264,7 +348,7 @@ fun LevelDemoContent(
 
                 Text(
                     text = String.format(
-                        Locale.getDefault(), "Offset: %3.2f", pitch
+                        LocalLocale.current.platformLocale, "Offset: %3.2f", pitch
                     ),
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -298,7 +382,7 @@ fun LevelDemoContent(
 
                 Text(
                     text = String.format(
-                        Locale.getDefault(), "Offset: %3.2f", roll
+                        LocalLocale.current.platformLocale, "Offset: %3.2f", roll
                     ),
                     style = MaterialTheme.typography.bodySmall
                 )

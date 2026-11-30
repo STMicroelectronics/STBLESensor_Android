@@ -1,5 +1,6 @@
 package com.st.flow_demo.composable
 
+import android.util.Log
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
@@ -29,6 +30,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
@@ -67,6 +69,8 @@ fun FlowDemoContent(
 
     val haptic = LocalHapticFeedback.current
     val backState = rememberNavBackStack(FlowDemoFlowCategoriesExampleNavKey)
+    val isPnPLExported  by viewModel.isPnPLExported.collectAsStateWithLifecycle()
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets.statusBars,
@@ -109,7 +113,7 @@ fun FlowDemoContent(
                         text = { Text(text = stringResource(id = R.string.navigation_tab_flows)) },
                     )
 
-                    if (viewModel.isPnPLExported()) {
+                    if (isPnPLExported) {
                         Tab(
                             selected = 1 == selectedIndex,
                             onClick = {
@@ -135,14 +139,14 @@ fun FlowDemoContent(
 
 
                     Tab(
-                        selected = if (viewModel.isPnPLExported()) {
+                        selected = if (isPnPLExported) {
                             2 == selectedIndex
                         } else {
                             1 == selectedIndex
                         },
                         onClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            selectedIndex = if (viewModel.isPnPLExported())
+                            selectedIndex = if (isPnPLExported)
                                 2
                             else
                                 1
@@ -159,14 +163,14 @@ fun FlowDemoContent(
                     )
 
                     Tab(
-                        selected = if (viewModel.isPnPLExported()) {
+                        selected = if (isPnPLExported) {
                             3 == selectedIndex
                         } else {
                             2 == selectedIndex
                         },
                         onClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            selectedIndex = if (viewModel.isPnPLExported())
+                            selectedIndex = if (isPnPLExported)
                                 3
                             else
                                 2

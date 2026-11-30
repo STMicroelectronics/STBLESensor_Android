@@ -48,7 +48,7 @@ class HeadBoneConductionViewModel
     private val blueManager: BlueManager,
     private val audioService: AudioService,
     private val stPreferences: StPreferences,
-    private val coroutineScope: CoroutineScope,
+    private val coroutineScope: CoroutineScope
 ) : ViewModel() {
 
     var node: Node? = null
@@ -128,10 +128,7 @@ class HeadBoneConductionViewModel
     private val _debugConsole = MutableStateFlow("")
     val debugConsole: StateFlow<String> = _debugConsole.asStateFlow()
 
-    var voskModelVersion = ""
-    fun getVoskModelVersion() {
-        voskModelVersion = "vosk-model-small-en-us-0.15"
-    }
+    var voskModelVersion = "vosk-model-small-en-us-0.15"
 
     private val _stepData =
         MutableStateFlow<Pair<PedometerInfo, Long?>>(

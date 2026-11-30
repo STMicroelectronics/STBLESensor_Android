@@ -1,5 +1,6 @@
 package com.st.flow_demo.models
 
+import androidx.annotation.Keep
 import androidx.documentfile.provider.DocumentFile
 import com.st.blue_sdk.board_catalog.models.Sensor
 import kotlinx.serialization.SerialName
@@ -7,6 +8,7 @@ import kotlinx.serialization.Serializable
 import java.util.Objects
 import java.util.UUID
 
+@Keep
 @Serializable
 data class Flow(
     @SerialName(value = "version")

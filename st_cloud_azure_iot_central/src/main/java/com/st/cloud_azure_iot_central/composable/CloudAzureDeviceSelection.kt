@@ -47,9 +47,10 @@ import com.st.cloud_azure_iot_central.DeviceConnectionNavKey
 import com.st.ui.composables.BlueMSPullToRefreshBox
 import com.st.ui.composables.BlueMSSnackBarMaterial3
 import com.st.ui.composables.ComposableLifecycle
+import com.st.ui.theme.Grey0
 import com.st.ui.theme.Grey6
 import com.st.ui.theme.LocalDimensions
-import com.st.ui.theme.SecondaryBlue
+import com.st.ui.theme.PrimaryBlue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -121,8 +122,8 @@ fun CloudAzureDeviceSelection(
                     bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
                 ),
                 onClick = { openAddDeviceDialog = true },
-                contentColor = MaterialTheme.colorScheme.primary,
-                containerColor = SecondaryBlue
+                containerColor = PrimaryBlue,
+                contentColor = Grey0,
             ) {
                 Icon(Icons.Default.Add, contentDescription = "Add")
             }

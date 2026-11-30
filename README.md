@@ -5,7 +5,7 @@ Application ST BLE Sensors
 
 ## Compilation
 
-Code compiled using gradle 9.7.1
+Code compiled using gradle 9.9.2
 
 set on Gradle properties the Github Login name and SSO authentication
 Example:

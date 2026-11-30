@@ -1,5 +1,6 @@
 package com.st.flow_demo.uploader
 import android.util.Log
+import androidx.annotation.Keep
 import com.st.flow_demo.helpers.extractAllSensorsFromCompositeFlow
 import com.st.flow_demo.helpers.getCompositeInputFlowCount
 import com.st.flow_demo.helpers.serializeForSendingFlows
@@ -12,6 +13,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import java.util.HashMap
 
+@Keep
 @Serializable
 data class DeviceFlow(
     @SerialName(value = "flows")

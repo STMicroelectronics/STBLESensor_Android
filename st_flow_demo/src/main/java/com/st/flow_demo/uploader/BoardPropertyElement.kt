@@ -1,10 +1,12 @@
 package com.st.flow_demo.uploader
 
+import androidx.annotation.Keep
 import com.st.flow_demo.models.PropertyType
 import com.st.flow_demo.serializer.BoardPropertySerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
+@Keep
 @Serializable(with = BoardPropertySerializer::class)
 data class BoardPropertyElement(
     @SerialName(value = "label")

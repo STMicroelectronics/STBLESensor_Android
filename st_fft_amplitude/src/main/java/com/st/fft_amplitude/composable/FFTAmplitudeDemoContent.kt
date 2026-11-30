@@ -68,6 +68,7 @@ import com.st.ui.theme.Shapes
 import kotlinx.coroutines.launch
 import java.util.Date
 import java.util.Locale
+import androidx.compose.ui.platform.LocalLocale
 
 private const val Y_NUMBER_LINES = 6
 
@@ -308,7 +309,7 @@ fun FFTAmplitudeDemoContent(
                                 if (mFftMax.size > 1) {
                                     Text(
                                         text = String.format(
-                                            Locale.getDefault(),
+                                            LocalLocale.current.platformLocale,
                                             "X: Max: %.4f @ %.2f Hz",
                                             mFftMax[0].amplitude,
                                             mFftMax[0].frequency
@@ -320,7 +321,7 @@ fun FFTAmplitudeDemoContent(
                                 if (mFftMax.size > 2) {
                                     Text(
                                         text = String.format(
-                                            Locale.getDefault(),
+                                            LocalLocale.current.platformLocale,
                                             "Y: Max: %.4f @ %.2f Hz",
                                             mFftMax[1].amplitude,
                                             mFftMax[1].frequency
@@ -333,7 +334,7 @@ fun FFTAmplitudeDemoContent(
                                 if (mFftMax.size == 3) {
                                     Text(
                                         text = String.format(
-                                            Locale.getDefault(),
+                                            LocalLocale.current.platformLocale,
                                             "Z: Max: %.4f @ %.2f Hz",
                                             mFftMax[1].amplitude,
                                             mFftMax[1].frequency
@@ -366,7 +367,7 @@ fun FFTAmplitudeDemoContent(
                                 if (mXStats != null) {
                                     Text(
                                         text = String.format(
-                                            Locale.getDefault(),
+                                            LocalLocale.current.platformLocale,
                                             "X: Acc Peak: %.2f m/s^2\n\t\tRMS Speed %.2f mm/s",
                                             mXStats!!.accPeak,
                                             mXStats!!.rmsSpeed
@@ -379,7 +380,7 @@ fun FFTAmplitudeDemoContent(
                                 if (mYStats != null) {
                                     Text(
                                         text = String.format(
-                                            Locale.getDefault(),
+                                            LocalLocale.current.platformLocale,
                                             "Y: Acc Peak: %.2f m/s^2\n\t\tRMS Speed %.2f mm/s",
                                             mYStats!!.accPeak,
                                             mYStats!!.rmsSpeed
@@ -392,7 +393,7 @@ fun FFTAmplitudeDemoContent(
                                 if (mZStats != null) {
                                     Text(
                                         text = String.format(
-                                            Locale.getDefault(),
+                                            LocalLocale.current.platformLocale,
                                             "Y: Acc Peak: %.2f m/s^2\n\t\tRMS Speed %.2f mm/s",
                                             mZStats!!.accPeak,
                                             mZStats!!.rmsSpeed

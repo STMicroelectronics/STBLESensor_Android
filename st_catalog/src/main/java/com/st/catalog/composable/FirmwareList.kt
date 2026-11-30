@@ -57,13 +57,29 @@ import com.st.catalog.CatalogViewModel
 import com.st.catalog.R
 import com.st.catalog.StCatalogConfig
 import com.st.catalog.availableDemos
+import com.st.catalog.Model.SensorForCatalog
 import com.st.ui.composables.StTopBar
 import com.st.ui.theme.Grey0
 import com.st.ui.theme.LocalDimensions
 import com.st.ui.theme.PreviewBlueMSTheme
-import com.st.ui.theme.PrimaryYellow
+import com.st.ui.theme.PrimaryBlue
 import com.st.ui.theme.SecondaryBlue
 import kotlinx.coroutines.launch
+
+private fun getSensorAdapterForBoardFw( uniqueIds: List<Int>?, sensorAdapter: List<SensorForCatalog>) : String {
+    var retValue = ""
+    uniqueIds?.let { ids ->
+        val tmpList = mutableListOf<String>()
+        ids.forEach { id ->
+            val sensor = sensorAdapter.firstOrNull { id == it.unique_id }
+            sensor?.let {
+                tmpList.add(sensor.model)
+            }
+           retValue = tmpList.toSet().joinToString(separator = ", ")
+        }
+    }
+    return retValue
+}
 
 @Composable
 fun FirmwareList(
@@ -78,11 +94,13 @@ fun FirmwareList(
     }
 
     val firmwareList by viewModel.firmwareList.collectAsStateWithLifecycle()
+    val sensorAdapter by viewModel.sensorAdapter.collectAsStateWithLifecycle()
     FirmwareList(
         modifier = modifier,
         currentDemoName = viewModel.selectedDemoName,
         firmwareList = firmwareList,
         displayShowLatest = StCatalogConfig.displayShowLatest,
+        sensorAdapter = sensorAdapter,
         onBack = {
             backStack.removeLastOrNull()
         }
@@ -95,7 +113,8 @@ fun FirmwareList(
     currentDemoName: String? = null,
     onBack: () -> Unit = { /** NOOP **/ },
     displayShowLatest: Boolean = true,
-    firmwareList: List<BoardFirmware>
+    firmwareList: List<BoardFirmware>,
+    sensorAdapter: List<SensorForCatalog> = emptyList()
 ) {
 
     var onlyLatest by remember { mutableStateOf(value = true) }
@@ -265,7 +284,8 @@ fun FirmwareList(
                             demoDecorator = it.demoDecorator,
                             addFlowForBoardType = false
                         ).map { it2 -> it2.displayName }.toSet().toString()
-                            .removePrefix("[").removeSuffix("]")
+                            .removePrefix("[").removeSuffix("]"),
+                        listOfSensorAdapter = getSensorAdapterForBoardFw(it.compatibleSensorAdapters, sensorAdapter)
                     )
                 }
                 item {
@@ -282,7 +302,8 @@ fun FirmwareList(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(LocalDimensions.current.paddingNormal),
-                    contentColor = SecondaryBlue,
+                    containerColor = PrimaryBlue,
+                    contentColor = Grey0,
                     shape = CircleShape,
                     onClick = {
                         coroutineScope.launch {
@@ -290,7 +311,6 @@ fun FirmwareList(
                         }
                     }) {
                     Icon(
-                        tint = MaterialTheme.colorScheme.primary,
                         imageVector = Icons.Default.KeyboardDoubleArrowUp,
                         contentDescription = null
                     )

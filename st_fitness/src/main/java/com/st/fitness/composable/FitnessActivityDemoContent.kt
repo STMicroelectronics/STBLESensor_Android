@@ -36,6 +36,7 @@ import com.st.fitness.FitnessActivityViewModel
 import com.st.fitness.R
 import com.st.ui.theme.LocalDimensions
 import java.util.Locale
+import androidx.compose.ui.platform.LocalLocale
 
 @Composable
 fun FitnessActivityDemoContent(
@@ -114,7 +115,7 @@ fun FitnessActivityDemoContent(
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.primary,
                 text = String.format(
-                    Locale.getDefault(),
+                    LocalLocale.current.platformLocale,
                     "%d %s", counter, currentActivity.toString()
                 )
             )

@@ -1,11 +1,13 @@
 package com.st.preferences
 
 import android.util.Log
+import androidx.annotation.Keep
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.lang.Exception
 
+@Keep
 @Serializable
 data class BoardSetting(
     @SerialName("nodeId")

@@ -38,11 +38,17 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "BlueMS"
+if (file("st_internal").exists()) {
+    include(":st_internal")
+}
 include(":app")
 include(":st_compass")
 include(":st_ui")
 include(":st_welcome")
 include(":st_licenses")
+if (file("st_remote_config").exists()) {
+    include(":st_remote_config")
+}
 include(":st_user_profiling")
 include(":st_preferences")
 include(":st_terms")
@@ -99,3 +105,6 @@ include(":st_medical_signal")
 include(":st_asset_tracking_event")
 include(":st_external_app")
 include(":st_head_bone_conduction")
+if (file("st_smart_inhaler").exists()) {
+    include(":st_smart_inhaler")
+}

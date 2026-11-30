@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.st.flow_demo.R
@@ -67,7 +68,12 @@ fun FlowDemoInputFunctionOutputConfigurationListItem(
             Spacer(modifier = Modifier.width(width = LocalDimensions.current.paddingNormal))
 
             Text(
+                modifier = Modifier
+                    .weight(1f, fill = false)
+                    .padding(end = LocalDimensions.current.paddingSmall), // keeps breathing room before icons
                 fontSize = 14.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
                 text = label
             )
 

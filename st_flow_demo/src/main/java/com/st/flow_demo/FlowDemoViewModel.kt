@@ -188,6 +188,10 @@ class FlowDemoViewModel
     private var featurePnPL: Feature<*>? = null
     private var observeFeaturePnPLJob: Job? = null
 
+    private val _isPnPLExported = MutableStateFlow(false)
+    val isPnPLExported: StateFlow<Boolean>
+        get() = _isPnPLExported.asStateFlow()
+
     private var isBeta = false
 
     init {
@@ -199,6 +203,7 @@ class FlowDemoViewModel
 
         blueManager.nodeFeatures(nodeId).firstOrNull { it.name == PnPL.NAME }?.let { feature ->
             featurePnPL = feature
+            _isPnPLExported.value = true
         }
 
         viewModelScope.launch(Dispatchers.IO) {
@@ -305,13 +310,10 @@ class FlowDemoViewModel
         }
     }
 
-    fun isPnPLExported(): Boolean {
-        return featurePnPL != null
-    }
-
 
     fun stopDemo() {
 
+        _isPnPLExported.value = false
         observeFeaturePnPLJob?.cancel()
 
         _componentStatusUpdates.value = emptyList()

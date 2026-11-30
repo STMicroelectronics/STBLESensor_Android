@@ -20,6 +20,7 @@ import com.st.predicted_maintenance.R
 import com.st.predicted_maintenance.utilities.Point
 import com.st.ui.theme.LocalDimensions
 import java.util.Locale
+import androidx.compose.ui.platform.LocalLocale
 
 @Composable
 fun PredictedMaintenanceAxeElementView(
@@ -70,7 +71,7 @@ fun PredictedMaintenanceAxeElementView(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary,
                             text = String.format(
-                                Locale.getDefault(),
+                                LocalLocale.current.platformLocale,
                                 "Frequency (Hz): %.2f",
                                 freq
                             )
@@ -83,7 +84,7 @@ fun PredictedMaintenanceAxeElementView(
                         Text(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary,
-                            text = String.format(Locale.getDefault(), format, value)
+                            text = String.format(LocalLocale.current.platformLocale, format, value)
                         )
                     }
                 }

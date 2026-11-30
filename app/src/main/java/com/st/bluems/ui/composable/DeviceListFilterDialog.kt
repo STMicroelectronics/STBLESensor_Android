@@ -19,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,6 +43,8 @@ fun DeviceListFilterDialog(
     onFilterChange: (DeviceListFilter) -> Unit = { /** NOOP**/ }
 ) {
     var internalFilters by remember(key1 = filters) { mutableStateOf(value = filters) }
+
+    val sliderStateRsi = rememberSliderState(value = (internalFilters.rssi * -1).toFloat(), steps = 0, trackRange = DeviceListFilter.rssiRange)
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = Shapes.medium
@@ -76,11 +79,11 @@ fun DeviceListFilterDialog(
                     modifier = Modifier
                         .weight(weight = 1f)
                         .padding(horizontal = LocalDimensions.current.paddingNormal),
-                    value = internalFilters.rssi.toFloat() * -1,
+                    state = sliderStateRsi,
                     onValueChange = {
-                        internalFilters = internalFilters.copy(rssi = it.roundToInt() * -1)
+                        sliderStateRsi.value = it
+                        internalFilters = internalFilters.copy(rssi = sliderStateRsi.value.roundToInt() * -1)
                     },
-                    valueRange = DeviceListFilter.rssiRange,
                     onValueChangeFinished = { /** NOOP **/ }
                 )
                 Text(

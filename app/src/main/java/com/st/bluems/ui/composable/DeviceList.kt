@@ -21,14 +21,18 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.FilterList
-import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -51,33 +55,44 @@ import com.st.ui.composables.JSON_FILE_TYPE
 import com.st.ui.theme.LocalDimensions
 import com.st.ui.theme.Grey6
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FloatingToolbarDefaults.ScreenOffset
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.lifecycle.Lifecycle
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import com.st.bluems.MainActivity
+import com.st.bluems.ui.home.HomeViewModel.Companion.LINK_TO_APP_STORE
 import com.st.bluems.widget.BlueMSWidgetReceiver
 import com.st.ui.composables.BlueMSPullToRefreshBox
 import com.st.ui.composables.ComposableLifecycle
+import com.st.ui.theme.Grey0
 import com.st.ui.theme.Grey10
 import com.st.ui.theme.Grey3
+import com.st.ui.theme.NotActiveColor
 import com.st.ui.theme.PrimaryBlue
 import com.st.ui.theme.PrimaryYellow
 import com.st.ui.theme.SecondaryBlue
+import com.st.ui.theme.Shapes
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.math.roundToInt
 import kotlin.system.exitProcess
 
 
@@ -101,7 +116,6 @@ fun DeviceListScreenNavigation(
     val customNames by viewModel.customNames.collectAsStateWithLifecycle(emptyList())
     val boardsDescription by viewModel.boardsDescription.collectAsStateWithLifecycle()
     val disableHiddenDemos by viewModel.disableHiddenDemos.collectAsStateWithLifecycle()
-
 
     val nfcNodeId by nfcViewModel.nfcNodeId.collectAsStateWithLifecycle()
 
@@ -221,6 +235,9 @@ fun DeviceListScreenNavigation(
         onStartScan = {
             viewModel.startScan()
         },
+        onStopScan = {
+            viewModel.stopScan()
+        },
         onAddCatalogEntryFromFile = { fileUri ->
             forceScan = true
             val result = viewModel.setLocalBoardCatalog(fileUri = fileUri)
@@ -236,6 +253,24 @@ fun DeviceListScreenNavigation(
         onAddWidgetBlueMSDecisionShowedFlag = { viewModel.setAddWidgetDecisionShowedFlag()}
 
     )
+
+//    if (isApplicationDeprecated) {
+//        DeprecatedApplicationDialog(
+//            dateString = deprecationStatus?.dismissionDate ?: Date().toDayMonthYearString(),
+//            onDismissRequest = { isApplicationDeprecated = false }
+//        )
+//
+//    }
+//
+//    if (isApplicationDismissed) {
+//        DismissedApplicationDialog(
+//            dateString = deprecationStatus?.dismissionDate ?: Date().toDayMonthYearString(),
+//            onDismissRequest = {
+//                isApplicationDismissed = false
+//                viewModel.linkToGoogleStoreApp(context, LINK_TO_APP_STORE)
+//            }
+//        )
+//    }
 
     if (showChangeNameForNodeId != null) {
         val keyboardController = LocalSoftwareKeyboardController.current
@@ -349,6 +384,7 @@ fun DeviceListWithPermissionsCheck(
     switchVersionBetaRelease: () -> Unit,
     switchServerForced: () -> Unit,
     onStartScan: () -> Unit,
+    onStopScan: () -> Unit,
     onEnableBle: () -> Unit,
     onEnableLocation: () -> Unit,
     onNodeSelected: (Node) -> Unit,
@@ -416,6 +452,7 @@ fun DeviceListWithPermissionsCheck(
                     switchVersionBetaRelease = switchVersionBetaRelease,
                     switchServerForced = switchServerForced,
                     onStartScan = onStartScan,
+                    onStopScan = onStopScan,
                     onNodeSelected = onNodeSelected,
                     onAddCatalogEntryFromFile = onAddCatalogEntryFromFile,
                     addWidgetBlueMSDecisionShowedFlag = addWidgetBlueMSDecisionShowedFlag,
@@ -480,7 +517,6 @@ fun MissingPermissionDialog(
     onPermissionRequest: () -> Unit,
     onDismissRequest: () -> Unit = { /** NOOP **/ }
 ) {
-    // TODO: extract string resource
     AlertDialog(
         onDismissRequest = onDismissRequest,
         title = {
@@ -595,6 +631,7 @@ fun DeviceList(
     switchVersionBetaRelease: () -> Unit = { /** NOOP **/ },
     switchServerForced: () -> Unit = { /** NOP **/ },
     onStartScan: () -> Unit = { /** NOOP**/ },
+    onStopScan: () -> Unit = {/** NOOP **/},
     onAddCatalogEntryFromFile: (Uri) -> Unit = { /** NOOP**/ },
     onNodeSelected: (Node) -> Unit = { /** NOOP**/ },
     addWidgetBlueMSDecisionShowedFlag: Boolean,
@@ -629,21 +666,21 @@ fun DeviceList(
     Scaffold(
         modifier = modifier,
         contentWindowInsets = WindowInsets.statusBars,
-        floatingActionButtonPosition = FabPosition.End,
-        floatingActionButton = {
-            FloatingActionButton(
-                modifier = Modifier.padding(
-                    bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-                ),
-                containerColor = SecondaryBlue,
-                onClick = { openFilterDialog = true }) {
-                Icon(
-                    tint = PrimaryBlue,
-                    imageVector = Icons.Default.FilterList,
-                    contentDescription = null
-                )
-            }
-        },
+//        floatingActionButtonPosition = FabPosition.End,
+//                floatingActionButton = {
+//                    FloatingActionButton(
+//                        modifier = Modifier.padding(
+//                            bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+//                        ),
+//                        containerColor = NotActiveColor,
+//                        onClick = { openFilterDialog = true }) {
+//                        Icon(
+//                            tint = PrimaryBlue,
+//                            imageVector = Icons.Default.FilterList,
+//                            contentDescription = null
+//                        )
+//                    }
+//                },
         topBar = {
             MainTopBar(
                 isLoggedIn = isLoggedIn,
@@ -663,7 +700,7 @@ fun DeviceList(
                 readReleaseCatalog = readReleaseCatalog,
                 switchVersionBetaRelease = switchVersionBetaRelease,
                 switchServerForced = switchServerForced,
-                goToCatalog = goToCatalog
+                //goToCatalog = goToCatalog
             ) {
                 pickFileLauncher.launch(
                     arrayOf(
@@ -688,7 +725,13 @@ fun DeviceList(
             isLoading = isLoading,
             isBetaRelease = isBetaRelease,
             onStartScan = onStartScan,
-            onNodeSelected = onNodeSelected
+            onStopScan = onStopScan,
+            onNodeSelected = onNodeSelected,
+            filters = filters,
+            onChangeFilters = { newFilters ->
+                filters = newFilters
+            }
+            //onOpenFilter = {openFilterDialog = true}
         )
     }
 
@@ -781,22 +824,120 @@ fun DeviceList(
     isLoading: Boolean = false,
     isBetaRelease: Boolean = false,
     onStartScan: () -> Unit = { /** NOOP**/ },
-    onNodeSelected: (Node) -> Unit = { /** NOOP**/ }
+    onStopScan: () -> Unit = {/** NOOP **/},
+    onNodeSelected: (Node) -> Unit = { /** NOOP**/ },
+    filters: DeviceListFilter,
+    onChangeFilters: (DeviceListFilter) -> Unit = { _ -> /** NOOP **/}
 ) {
 
 
     val pullRefreshState = rememberPullToRefreshState()
+    val lazyState = rememberLazyListState()
 
-    Column(
-        modifier = modifier
-    ) {
+    var showSlider by remember { mutableStateOf(false) }
+
+    val density = LocalDensity.current
+    val containerWidthPx = LocalWindowInfo.current.containerSize.width
+    val screenWidth = with(density) { containerWidthPx.toDp() }
+
+
+    Box(modifier = modifier) {
+        val navBarBottomPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        val commonToolbarModifier = Modifier
+            .align(Alignment.BottomEnd)
+            .offset(x = -ScreenOffset, y = -ScreenOffset)
+            .zIndex(1f)
+            .padding(bottom = navBarBottomPadding)
+
+        if(showSlider) {
+            HorizontalFloatingToolbar(
+                expanded = !lazyState.isScrollInProgress,
+                colors = FloatingToolbarDefaults.standardFloatingToolbarColors(
+                    toolbarContainerColor = NotActiveColor
+                ),
+                floatingActionButtonPosition = FloatingToolbarHorizontalFabPosition.End,
+                modifier = commonToolbarModifier,
+                floatingActionButton = {
+                    ScanFab(
+                        isLoading = isLoading,
+                        onStartScan = onStartScan,
+                        onStopScan = onStopScan
+                    )
+                }
+            ) {
+                var internalFilters by remember(key1 = filters) { mutableStateOf(value = filters) }
+                val sliderStateRsi = rememberSliderState(value = (internalFilters.rssi * -1).toFloat(), steps = 0, trackRange = DeviceListFilter.rssiRange)
+
+                Row(modifier = Modifier
+                    .width(screenWidth * 0.7f)
+                    .padding(horizontal = LocalDimensions.current.paddingNormal),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(LocalDimensions.current.paddingNormal)
+                ) {
+                    Text("RSSI ",
+                        style = MaterialTheme.typography.labelSmall)
+
+                    Slider(
+                        modifier = Modifier
+                            .weight(1f),
+                        state = sliderStateRsi,
+                        onValueChange = {
+                            sliderStateRsi.value = it
+                            internalFilters = internalFilters.copy(rssi = sliderStateRsi.value.roundToInt() * -1)
+                        },
+                        onValueChangeFinished = {
+                            onChangeFilters(internalFilters)
+                            showSlider = false
+                        },
+                        thumb = {
+                            SliderLabel(
+                                label = "${internalFilters.rssi}",
+                                minWidth = 50.dp
+                            )
+                        }
+                    )
+                }
+            }
+        } else {
+            VerticalFloatingToolbar(
+                expanded = !lazyState.isScrollInProgress,
+                colors = FloatingToolbarDefaults.standardFloatingToolbarColors(
+                    toolbarContainerColor = NotActiveColor
+                ),
+                floatingActionButtonPosition = FloatingToolbarVerticalFabPosition.Bottom,
+                modifier = commonToolbarModifier,
+                floatingActionButton = {
+                    ScanFab(
+                        isLoading = isLoading,
+                        onStartScan = onStartScan,
+                        onStopScan = onStopScan
+                    )
+                }
+            ) {
+                IconButton(onClick = goToCatalog) {
+                    Icon(
+                        painter = rememberVectorPainter(Icons.Default.ContentCopy),
+                        contentDescription = "Catalog"
+                    )
+                }
+                IconButton(onClick = { showSlider = true }) { //onOpenFilter) {
+                    Icon(
+                        painter = rememberVectorPainter(Icons.Default.FilterList),
+                        contentDescription = "Filter"
+                    )
+                }
+            }
+        }
+
         BlueMSPullToRefreshBox(
             state = pullRefreshState,
             isRefreshing = isLoading,
             onRefresh = onStartScan,
-            isBetaRelease = isBetaRelease
+            isBetaRelease = isBetaRelease,
+            useMaterial3Expressive = true
         ) {
             LazyColumn(
+                state  = lazyState,
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(all = LocalDimensions.current.paddingNormal),
                 verticalArrangement = Arrangement.spacedBy(space = LocalDimensions.current.paddingNormal)
@@ -827,7 +968,7 @@ fun DeviceList(
                             showEdit = true,
                             boardHasCustomName = customNames.firstOrNull { it.first == item.device.address }?.second,
                             onCustomNameSelected = {
-                                onCustomNameSelected(item.device.address,item.boardType.name)
+                                onCustomNameSelected(item.device.address, item.boardType.name)
                             },
                             onNodeSelected = onNodeSelected,
                             onPinChange = { change ->
@@ -864,20 +1005,39 @@ fun DeviceList(
 }
 
 
-fun Date.toDayMonthYearString(): String {
-    return SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(this)
+@Composable
+private fun SliderLabel(label: String, minWidth: Dp, modifier: Modifier = Modifier) {
+    Surface(
+        shape = Shapes.small
+    ) {
+        Text(
+            label,
+            textAlign = TextAlign.Center,
+            style = MaterialTheme.typography.labelSmall,
+            color = Grey0,
+            modifier = modifier
+                .background(
+                    color = SecondaryBlue,
+                    shape = Shapes.extraSmall
+                )
+                .padding(4.dp)
+                .defaultMinSize(minWidth = minWidth)
+        )
+    }
 }
 
 private const val DEGREES = 360f
 private const val DURATION_MILLIS = 1500
 
 @Composable
-fun DeviceScanFAB(
+private fun ScanFab(
     isLoading: Boolean,
-    onStartScan: () -> Unit
+    onStartScan: () -> Unit,
+    onStopScan: () -> Unit
 ) {
+
     var currentRotation by remember { mutableFloatStateOf(value = 0f) }
-    val rotation = remember { Animatable(currentRotation) }
+    val rotation = remember { Animatable(initialValue = currentRotation) }
 
     LaunchedEffect(key1 = isLoading) {
         if (isLoading) {
@@ -890,27 +1050,25 @@ fun DeviceScanFAB(
             ) {
                 currentRotation = value
             }
+        } else {
+            rotation.animateTo(targetValue = 0f)
         }
     }
 
-    FloatingActionButton(
-        containerColor = SecondaryBlue,
-        onClick = onStartScan
+    FloatingToolbarDefaults.StandardFloatingActionButton(
+        onClick = if (isLoading) onStopScan else onStartScan,
+        containerColor = PrimaryBlue,
+        contentColor = Grey0
     ) {
-        //Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Icon(
-            modifier = Modifier
-                .size(LocalDimensions.current.iconSmall)
-                .rotate(rotation.value),
-            tint = MaterialTheme.colorScheme.primary,
-            imageVector = Icons.Default.Sync,
-            contentDescription = null
+            modifier = Modifier.rotate(degrees = rotation.value),
+            imageVector = if (isLoading) Icons.Default.Close else Icons.Default.Search,
+            contentDescription = if (isLoading) "Stop Scan" else "Start Scan"
         )
-//            Spacer(modifier = Modifier.height(height = LocalDimensions.current.paddingSmall))
-//            Text(
-//                style = MaterialTheme.typography.labelSmall,
-//                text = "Refresh"
-//            )
-//        }
     }
+}
+
+
+fun Date.toDayMonthYearString(): String {
+    return SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(this)
 }

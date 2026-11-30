@@ -6,24 +6,29 @@
  * If no LICENSE file comes with this software, it is provided AS-IS.
  */
 
-val stCompileSdk: Int by rootProject.extra
-val stMinSdk: Int by rootProject.extra
+val stCompileSdk = rootProject.extra["stCompileSdk"] as Int
+val stCompileSdkMinor = rootProject.extra["stCompileSdkMinor"] as Int
+val stMinSdk = rootProject.extra["stMinSdk"] as Int
 
 plugins {
     alias(libs.plugins.androidLibrary)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.googleHilt)
-    alias(libs.plugins.kotlinAndroid)
+    
     alias(libs.plugins.devtoolsKsp)
     
     alias(libs.plugins.kotlinSerialization)
 }
 
-apply(from = "publish.gradle")
 android {
     namespace = "com.st.demo_showcase"
 
-    compileSdk = stCompileSdk
+    //compileSdk = stCompileSdk
+    compileSdk {
+        version = release(stCompileSdk) {
+           minorApiLevel = stCompileSdkMinor
+        }
+    }
 
     defaultConfig {
         minSdk = stMinSdk
@@ -129,6 +134,9 @@ dependencies {
     implementation(project(":st_asset_tracking_event"))
     implementation(project(":st_external_app"))
     implementation(project(":st_head_bone_conduction"))
+    if (findProject(":st_smart_inhaler") != null) {
+        implementation(project(":st_smart_inhaler"))
+    }
 
     // Blue ST SDK
     implementation(libs.st.sdk)

@@ -30,6 +30,7 @@ import com.st.ui.theme.PrimaryYellow
 import com.st.ui.theme.SuccessText
 import com.st.ui.theme.WarningText
 import java.util.Locale
+import androidx.compose.ui.platform.LocalLocale
 
 
 @Composable
@@ -122,7 +123,7 @@ fun MotionIntensityDemoContent(
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.primary,
             text = String.format(
-                Locale.getDefault(),
+                LocalLocale.current.platformLocale,
                 "Motion intensity value: %d",
                 motIntData.intensity.value
             )

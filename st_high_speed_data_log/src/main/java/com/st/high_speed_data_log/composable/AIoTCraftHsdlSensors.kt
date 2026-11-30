@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
@@ -35,7 +35,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.st.blue_sdk.board_catalog.models.DtmiContent
@@ -78,7 +77,6 @@ val mutualSensorsAIoTCraft = listOf(
     //MutualSensor(sensorA = "LPS22DF", sensorB = "LIS2MDL")
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AIoTCraftHsdlSensors(
     modifier: Modifier = Modifier,

@@ -43,13 +43,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -89,10 +90,10 @@ import com.st.ui.composables.BlueMsButton
 import com.st.ui.composables.CommandRequest
 import com.st.ui.composables.ComposableLifecycle
 import com.st.ui.theme.ErrorText
+import com.st.ui.theme.Grey0
 import com.st.ui.theme.LocalDimensions
 import com.st.ui.theme.PreviewBlueMSTheme
 import com.st.ui.theme.PrimaryBlue
-import com.st.ui.theme.SecondaryBlue
 import com.st.ui.theme.Shapes
 import com.st.ui.theme.SuccessText
 import kotlinx.coroutines.launch
@@ -152,8 +153,8 @@ fun AIoTCraftHighSpeedDataLog(
     }
 
 
-    val sheetState = rememberModalBottomSheetState(
-        skipPartiallyExpanded = true,
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden
     )
 
     AIoTCraftHighSpeedDataLog(
@@ -518,7 +519,8 @@ fun AIoTCraftHighSpeedDataLog(
                     bottom = WindowInsets.navigationBars.asPaddingValues()
                         .calculateBottomPadding()
                 ),
-                containerColor = SecondaryBlue,
+                containerColor = PrimaryBlue,
+                contentColor = Grey0,
                 expanded = !lazyState.isScrollInProgress,
                 onClick = {
                     if (isSDCardInserted) {
@@ -561,7 +563,6 @@ fun AIoTCraftHighSpeedDataLog(
                 },
                 icon = {
                     Icon(
-                        tint = PrimaryBlue,
                         imageVector = if (isLogging) Icons.Default.Stop else Icons.Default.PlayArrow,
                         contentDescription = null
                     )

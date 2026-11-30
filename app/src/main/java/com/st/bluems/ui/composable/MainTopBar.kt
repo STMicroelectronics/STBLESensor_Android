@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.*
 import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
@@ -31,7 +30,6 @@ import com.st.ui.composables.BlueMsMenuActions
 import com.st.ui.theme.LocalDimensions
 import com.st.ui.theme.PreviewBlueMSTheme
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainTopBar(
     modifier: Modifier = Modifier,
@@ -52,7 +50,7 @@ fun MainTopBar(
     enableDisableHiddenDemos: () -> Unit = { /** NOOP **/ },
     login: () -> Unit = { /** NOOP **/ },
     logout: () -> Unit = { /** NOOP **/ },
-    goToCatalog: () -> Unit = { /** NOOP **/ },
+    //goToCatalog: () -> Unit = { /** NOOP **/ },
     onAddCatalogEntryFromFile: () -> Unit = { /** NOOP **/ }
 ) {
     val actions by rememberActions(
@@ -82,12 +80,12 @@ fun MainTopBar(
             Text(text = stringResource(id = R.string.st_home_deviceList_screenTitle))
         },
         actions = {
-            IconButton(onClick = goToCatalog) {
-                Icon(
-                    Icons.Default.ContentCopy,
-                    contentDescription = "Go To Catalog",
-                )
-            }
+//            IconButton(onClick = goToCatalog) {
+//                Icon(
+//                    Icons.Default.ContentCopy,
+//                    contentDescription = "Go To Catalog",
+//                )
+//            }
             BlueMsMenuActions(
                 actions = actions,
                 menuIcon = Icons.Default.MoreVert

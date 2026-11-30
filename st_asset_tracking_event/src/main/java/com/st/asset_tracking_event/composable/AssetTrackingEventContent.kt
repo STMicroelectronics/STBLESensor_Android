@@ -180,10 +180,10 @@ fun AssetTrackingEventContent(
     Scaffold(
         modifier = modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets.navigationBars,
-        floatingActionButtonPosition = FabPosition.End,
+//        floatingActionButtonPosition = FabPosition.End,
 //        floatingActionButton = {
 //            FloatingActionButton(
-//                containerColor = SecondaryBlue,
+//                containerColor = NotActiveColor,
 //                onClick = { openFilter = true }) {
 //                Icon(
 //                    tint = MaterialTheme.colorScheme.primary,

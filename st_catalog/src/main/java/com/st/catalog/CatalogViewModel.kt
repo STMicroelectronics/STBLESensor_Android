@@ -21,6 +21,7 @@ import com.st.blue_sdk.utils.getGPFeature
 import com.st.blue_sdk.utils.isExtendedOrExternalFeatureCharacteristics
 import com.st.blue_sdk.utils.isGeneralPurposeFeatureCharacteristics
 import com.st.blue_sdk.utils.isStandardFeatureCharacteristics
+import com.st.catalog.Model.SensorForCatalog
 import com.st.core.api.ApplicationAnalyticsService
 import com.st.demo_showcase.models.Demo
 import com.st.preferences.StPreferences
@@ -47,6 +48,9 @@ class CatalogViewModel
 
     private val _firmwareList = MutableStateFlow(emptyList<BoardFirmware>())
     val firmwareList = _firmwareList.asStateFlow()
+
+    private val _sensorAdapter = MutableStateFlow(emptyList<SensorForCatalog>())
+    val sensorAdapter = _sensorAdapter.asStateFlow()
 
     private val _board: MutableStateFlow<BoardFirmware?> = MutableStateFlow(null)
     val board: StateFlow<BoardFirmware?> = _board.asStateFlow()
@@ -98,6 +102,11 @@ class CatalogViewModel
         }
     }
 
+    fun getSensorForCatalogAdapter() {
+        viewModelScope.launch {
+            _sensorAdapter.value = blueManager.getAllSensorAdapter().map { SensorForCatalog(unique_id = it.unique_id, model = it.model) }
+        }
+    }
     fun getFirmwareListForBoardPart(boardPart: String) {
         viewModelScope.launch {
             val boards = _boardsDescription.value.filter { it.boardPart == boardPart }

@@ -1,8 +1,10 @@
 package com.st.cloud_azure_iot_central.model
 
+import androidx.annotation.Keep
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
+@Keep
 @Serializable
 data class AzureCloudDevice(
     @SerialName("id")
@@ -38,6 +40,7 @@ data class AzureCloudDevice(
     var connectedCloudAppUrl: String?=null
 )
 
+@Keep
 @Serializable
 data class CloudDeviceCredentials(
     @SerialName("idScope")
@@ -46,6 +49,7 @@ data class CloudDeviceCredentials(
     val symmetricKey: CloudSymmetricKey? = null
 )
 
+@Keep
 @Serializable
 data class CloudSymmetricKey(
     @SerialName("primaryKey")
@@ -54,6 +58,7 @@ data class CloudSymmetricKey(
     val secondaryKey: String? = null
 )
 
+@Keep
 @Serializable
 data class CloudDevicesList(
     @SerialName("value")

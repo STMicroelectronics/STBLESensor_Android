@@ -20,18 +20,15 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -70,9 +67,8 @@ import com.st.ui.theme.SecondaryBlue
 import com.st.ui.theme.Shapes
 import com.st.ui.theme.SuccessText
 import com.st.ui.theme.WarningPressed
-import java.util.Locale
+import androidx.compose.ui.platform.LocalLocale
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MotorControl(
     modifier: Modifier = Modifier,
@@ -418,13 +414,12 @@ fun MotorControl(
                         text = "Motor Speed"
                     )
 
-                    var sliderPosition by remember(key1 = motorSpeed) {
-                        derivedStateOf {
-                            motorSpeed.toFloat()
-                        }
-                        mutableFloatStateOf(value = motorSpeed.toFloat())
-                    }
-
+                    val sliderState = rememberSliderState(value = motorSpeed.toFloat(), steps = 0, trackRange = if (motorSpeedControl != null) {
+                        (motorSpeedControl.minValue?.toFloat()
+                            ?: -4000f)..(motorSpeedControl.maxValue?.toFloat() ?: 4000f)
+                    } else {
+                        -4000f..4000f
+                    })
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -438,23 +433,16 @@ fun MotorControl(
                     ) {
                         Slider(
                             modifier = modifier.fillMaxWidth(),
-                            value = sliderPosition,
-                            onValueChange = { sliderPosition = it },
+                            state = sliderState,
+                            onValueChange = { sliderState.value = it },
                             colors = SliderDefaults.colors(
                                 thumbColor = SecondaryBlue,
                                 activeTrackColor = SecondaryBlue,
                                 inactiveTrackColor = Grey6
                             ),
-                            valueRange = if (motorSpeedControl != null) {
-
-                                (motorSpeedControl.minValue?.toFloat()
-                                    ?: -4000f)..(motorSpeedControl.maxValue?.toFloat() ?: 4000f)
-                            } else {
-                                -4000f..4000f
-                            },
                             thumb = {
                                 SliderLabel(
-                                    label = sliderPosition.toInt().toString(),
+                                    label = sliderState.value.toInt().toString(),
                                     minWidth = 50.dp
                                 )
                             },
@@ -463,7 +451,7 @@ fun MotorControl(
                                 openSettingMotorSpeedDialog = true
 
                                 val value: Pair<String, Int> =
-                                    Pair("motor_speed", sliderPosition.toInt())
+                                    Pair("motor_speed", sliderState.value.toInt())
                                 onValueChange(MOTOR_CONTROLLER_JSON_KEY, value)
                             }
                         )
@@ -800,7 +788,7 @@ fun SlowTelemetry(@DrawableRes id: Int, label: String, value: Float) {
                             all = LocalDimensions.current.paddingNormal
                         ),
                     textAlign = TextAlign.Center,
-                    text = String.format(locale = Locale.getDefault(), "%.2f", value)
+                    text = String.format(locale = LocalLocale.current.platformLocale, "%.2f", value)
                 )
             }
             Text(

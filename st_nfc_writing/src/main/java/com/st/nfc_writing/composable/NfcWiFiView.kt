@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
@@ -49,7 +49,6 @@ import com.st.ui.theme.PrimaryBlue
 import com.st.ui.theme.Shapes
 
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NfcWiFiView(
     modifier: Modifier = Modifier,
